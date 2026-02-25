@@ -1,0 +1,168 @@
+-- bất tử make by TobiXZenXTrHieu (Updated with Key System)
+-- Key: IOS-KEYVIP | Target ID: 95171190478959
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+local player = Players.LocalPlayer
+
+-- ===================== SECURITY CHECK =====================
+local WhitelistedID = 95171190478959
+local CorrectKey = "IOS-KEYVIP"
+
+if player.UserId ~= WhitelistedID then
+    player:Kick("ID không hợp lệ. Liên hệ TobiXZenXTrHieu để cấp quyền.")
+    return
+end
+
+-- ===================== UI ELEMENTS =====================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GodModeUI_Secured"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- [KHUNG NHẬP KEY]
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Size = UDim2.new(0, 300, 0, 150)
+KeyFrame.Position = UDim2.new(0.5, -150, 0.5, -75)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+KeyFrame.Parent = ScreenGui
+
+local KeyCorner = Instance.new("UICorner", KeyFrame)
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0.8, 0, 0, 40)
+KeyInput.Position = UDim2.new(0.1, 0, 0.3, 0)
+KeyInput.PlaceholderText = "NHẬP KEY TẠI ĐÂY..."
+KeyInput.Text = ""
+KeyInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+KeyInput.TextColor3 = Color3.new(1, 1, 1)
+KeyInput.Parent = KeyFrame
+
+local KeySubmit = Instance.new("TextButton")
+KeySubmit.Size = UDim2.new(0.8, 0, 0, 40)
+KeySubmit.Position = UDim2.new(0.1, 0, 0.65, 0)
+KeySubmit.BackgroundColor3 = Color3.fromRGB(40, 180, 90)
+KeySubmit.Text = "XÁC NHẬN"
+KeySubmit.TextColor3 = Color3.new(1, 1, 1)
+KeySubmit.Parent = KeyFrame
+Instance.new("UICorner", KeySubmit)
+
+-- ===================== MAIN FRAME (HIDDEN INITIALLY) =====================
+local MainFrame = Instance.new("Frame")
+MainFrame.Visible = false
+MainFrame.Size = UDim2.new(0, 300, 0, 170)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -85)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
+
+-- [TITLE BAR]
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 45)
+TitleBar.BackgroundColor3 = Color3.fromRGB(25,25,35)
+TitleBar.Parent = MainFrame
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 16)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBlack
+Title.Text = "🤖 VIP SYSTEM - ID: " .. player.UserId
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.TextSize = 14
+Title.Parent = TitleBar
+
+-- [TOGGLE BUTTON]
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0.88, 0, 0, 60)
+ToggleBtn.Position = UDim2.new(0.06, 0, 0, 70)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(170, 40, 40)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Text = "GOD MODE : OFF"
+ToggleBtn.TextSize = 22
+ToggleBtn.TextColor3 = Color3.fromRGB(255,255,255)
+ToggleBtn.Parent = MainFrame
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 12)
+
+-- [FOOTER]
+local FooterText = Instance.new("TextLabel")
+FooterText.Size = UDim2.new(1, 0, 0, 20)
+FooterText.Position = UDim2.new(0, 0, 1, -25)
+FooterText.BackgroundTransparency = 1
+FooterText.Text = "BOLATOBIVIDAI - IOS-KEYVIP"
+FooterText.TextColor3 = Color3.new(1,1,1)
+FooterText.TextTransparency = 0.5
+FooterText.Parent = MainFrame
+
+-- ===================== LOGIC =====================
+local isGodmode = false
+local ghostClone, connection, noclipConn, deathConn
+
+local function cleanup()
+    isGodmode = false
+    if connection then connection:Disconnect() end
+    if noclipConn then noclipConn:Disconnect() end
+    if deathConn then deathConn:Disconnect() end
+    if ghostClone then ghostClone:Destroy() end
+    local char = player.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.PlatformStand = false
+        game.Workspace.CurrentCamera.CameraSubject = char.Humanoid
+    end
+end
+
+local function enableGodmode()
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    cleanup()
+    isGodmode = true
+    char.Archivable = true
+    ghostClone = char:Clone()
+    ghostClone.Parent = workspace
+    char.Humanoid.PlatformStand = true
+    game.Workspace.CurrentCamera.CameraSubject = ghostClone.Humanoid
+    
+    noclipConn = RunService.Stepped:Connect(function()
+        for _, v in pairs(char:GetDescendants()) do
+            if v:IsA("BasePart") then v.CanCollide = false end
+        end
+    end)
+    
+    connection = RunService.Heartbeat:Connect(function()
+        if ghostClone and char then
+            ghostClone.Humanoid:Move(char.Humanoid.MoveDirection, false)
+            char.HumanoidRootPart.CFrame = ghostClone.HumanoidRootPart.CFrame * CFrame.new(0, -15, 0)
+        else
+            cleanup()
+        end
+    end)
+end
+
+-- ===================== EVENTS =====================
+KeySubmit.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CorrectKey then
+        KeyFrame.Visible = false
+        MainFrame.Visible = true
+    else
+        KeyInput.Text = ""
+        KeyInput.PlaceholderText = "SAI KEY RỒI!"
+    end
+end)
+
+local enabled = false
+ToggleBtn.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    if enabled then
+        ToggleBtn.Text = "GOD MODE : ON"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 180, 90)
+        enableGodmode()
+    else
+        ToggleBtn.Text = "GOD MODE : OFF"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(170, 40, 40)
+        cleanup()
+    end
+end)
